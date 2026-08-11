@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@layer base {
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .material-symbols-outlined[data-weight="fill"] {
+    font-variation-settings: 'FILL' 1;
+  }
+
+  :root.dark {
+    --tw-color-slate-50: var(--tw-color-slate-800);
+    --tw-color-slate-100: var(--tw-color-slate-700);
+    --tw-color-slate-200: var(--tw-color-slate-600);
+  }
+}
+
+@layer utilities {
+  .no-shadow {
+    box-shadow: none;
+  }
+  .flat {
+    box-shadow: none;
+  }
+
+  /* Dark mode specific utilities */
+  .dark .peer-checked\/income {
+    background-color: var(--tw-color-emerald-900);
+  }
+  .dark .peer-checked\/expense {
+    background-color: var(--tw-color-red-900);
+  }
+  
+  /* Chart.js dark mode overrides */
+  .dark canvas {
+    filter: brightness(0.9) contrast(1.1);
+  }
+}
