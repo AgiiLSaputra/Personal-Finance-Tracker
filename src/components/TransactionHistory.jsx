@@ -1,3 +1,5 @@
+import { motion, AnimatePresence } from 'framer-motion'
+
 const CATEGORY_ICONS = {
   makan: 'restaurant',
   transport: 'directions_bus',
@@ -35,7 +37,7 @@ function TransactionHistory({ transactions, onDeleteClick }) {
       currency: 'IDR',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
-    }).format(amount)
+    }).format(amount).replace('Rp', 'Rp ')
   }
 
   const formatDate = (dateStr) => {
@@ -44,66 +46,131 @@ function TransactionHistory({ transactions, onDeleteClick }) {
     return `${date.getDate()} ${months[date.getMonth()]}`
   }
 
-  const getCategoryColor = (category, type) => {
-    const colors = {
-      makan: 'bg-error-container text-expense-red dark:bg-error-container/30 dark:text-expense-red',
-      transport: 'bg-surface-container-high text-blue-500 dark:bg-surface-container-high/50 dark:text-blue-400',
-      hiburan: 'bg-surface-container-high text-purple-500 dark:bg-surface-container-high/50 dark:text-purple-400',
-      pendidikan: 'bg-surface-container-high text-indigo-500 dark:bg-surface-container-high/50 dark:text-indigo-400',
-      pulsa: 'bg-surface-container-high text-cyan-500 dark:bg-surface-container-high/50 dark:text-cyan-400',
-      kos: 'bg-surface-container-high text-amber-500 dark:bg-surface-container-high/50 dark:text-amber-400',
-      belanja: 'bg-surface-container-high text-pink-500 dark:bg-surface-container-high/50 dark:text-pink-400',
-      kesehatan: 'bg-surface-container-high text-emerald-500 dark:bg-surface-container-high/50 dark:text-emerald-400',
-      lainnya: 'bg-surface-container-high text-outline dark:bg-surface-container-high/50 dark:text-outline-variant',
-      saku: 'bg-surface-container-high text-income-green dark:bg-surface-container-high/50 dark:text-income-green',
-      gaji: 'bg-surface-container-high text-income-green dark:bg-surface-container-high/50 dark:text-income-green',
-      beasiswa: 'bg-surface-container-high text-income-green dark:bg-surface-container-high/50 dark:text-income-green'
-    }
-    return colors[category] || (type === 'income' ? 'bg-surface-container-high text-income-green dark:bg-surface-container-high/50 dark:text-income-green' : 'bg-error-container text-expense-red dark:bg-error-container/30 dark:text-expense-red')
-  }
-
-  const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date))
+  const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5)
 
   return (
-    <div className="flex flex-col gap-gutter mb-20 md:mb-0">
-      <h3 className="font-headline-md text-headline-md text-on-surface dark:text-on-background">Riwayat Transaksi</h3>
+    <div className="flex flex-col gap-4 mb-20 md:mb-0">
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="font-headline-md text-headline-md text-on-surface font-bold">
+            Riwayat Terakhir
+          </h3>
+          <p className="font-body-sm text-body-sm text-on-surface-variant">
+            5 transaksi terbaru Anda
+          </p>
+        </div>
+      </div>
       
       {sortedTransactions.length === 0 ? (
-        <div className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl overflow-hidden flex flex-col">
-          <div className="p-stack-lg flex flex-col items-center justify-center text-center gap-stack-sm bg-surface-bg/50 dark:bg-surface-dim/30">
-            <span className="material-symbols-outlined text-outline text-4xl">receipt_long</span>
-            <p className="font-body-lg text-body-lg text-on-surface-variant dark:text-outline">Belum ada transaksi</p>
-            <p className="font-body-sm text-body-sm text-outline dark:text-outline-variant max-w-xs">Mulai catat pemasukan dan pengeluaran Anda untuk melihat riwayat di sini.</p>
-          </div>
-        </div>
-      ) : (
-        <div className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl overflow-hidden flex flex-col divide-y divide-border-subtle dark:divide-outline-variant">
-          {sortedTransactions.map((t) => (
-            <div key={t.id} className="p-stack-sm flex justify-between items-center group hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors relative overflow-hidden">
-              <div className="flex items-center gap-stack-sm">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${getCategoryColor(t.category, t.type)}`}>
-                  <span className="material-symbols-outlined">{CATEGORY_ICONS[t.category] || 'receipt'}</span>
-                </div>
-                <div>
-                  <p className="font-body-lg text-body-lg text-on-surface dark:text-on-background font-semibold">{CATEGORY_NAMES[t.category] || t.category}</p>
-                  <p className="font-body-sm text-body-sm text-outline dark:text-outline-variant">{formatDate(t.date)} • {t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</p>
-                </div>
-              </div>
-              
-              <div className="flex items-center gap-stack-md">
-                <p className={`font-body-lg text-body-lg font-semibold ${t.type === 'income' ? 'text-income-green' : 'text-expense-red'}`}>
-                  {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
-                </p>
-                <button 
-                  className="text-error opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-lg hover:bg-error-container/30 dark:hover:bg-error-container/50 focus:opacity-100"
-                  onClick={() => onDeleteClick(t)}
-                >
-                  <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>delete</span>
-                </button>
-              </div>
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+          className="bg-white border border-border-subtle rounded-2xl shadow-sm overflow-hidden flex flex-col"
+        >
+          <div className="p-8 flex flex-col items-center justify-center text-center gap-3 bg-surface-bg/50">
+            <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-outline">
+              <span className="material-symbols-outlined text-3xl">
+                receipt_long
+              </span>
             </div>
-          ))}
-        </div>
+            <p className="font-headline-md text-headline-md text-on-surface font-semibold">
+              Belum Ada Transaksi
+            </p>
+            <p className="font-body-sm text-body-sm text-outline max-w-xs">
+              Mulai catat pemasukan dan pengeluaran Anda untuk melihat riwayat di sini.
+            </p>
+          </div>
+        </motion.div>
+      ) : (
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          className="bg-white border border-border-subtle rounded-2xl shadow-sm overflow-hidden flex flex-col divide-y divide-border-subtle/70"
+        >
+          <AnimatePresence mode="popLayout">
+            {sortedTransactions.map((t, index) => {
+              const isIncome = t.type === 'income'
+              return (
+                <motion.div
+                  key={t.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  className="p-4 md:px-5 flex items-center justify-between hover:bg-surface-container-low/70 transition-all group"
+                >
+                  {/* Left side: Icon & Transaction Info */}
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1 pr-3">
+                    <motion.div
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${
+                        isIncome
+                          ? 'bg-emerald-50 text-income-green border border-emerald-100'
+                          : 'bg-rose-50 text-expense-red border border-rose-100'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-2xl" data-weight="fill">
+                        {CATEGORY_ICONS[t.category] || (isIncome ? 'payments' : 'restaurant')}
+                      </span>
+                    </motion.div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-0.5">
+                        <p className="font-body-lg text-body-lg text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                          {CATEGORY_NAMES[t.category] || t.category}
+                        </p>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${
+                            isIncome
+                              ? 'bg-emerald-100/80 text-emerald-800'
+                              : 'bg-rose-100/80 text-rose-800'
+                          }`}
+                        >
+                          {CATEGORY_NAMES[t.category] || t.category}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-body-sm font-body-sm text-outline">
+                        <span className="shrink-0">{formatDate(t.date)}</span>
+                        <span className="text-gray-300">•</span>
+                        <span className="truncate">{t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right side: Amount & Delete button */}
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="text-right">
+                      <span
+                        className={`font-headline-md text-headline-md font-bold block whitespace-nowrap tracking-tight ${
+                          isIncome ? 'text-income-green' : 'text-expense-red'
+                        }`}
+                      >
+                        {isIncome ? '+' : '-'}{formatCurrency(t.amount)}
+                      </span>
+                      <span className="text-[11px] font-label-caps text-outline block">
+                        {isIncome ? 'Pemasukan' : 'Pengeluaran'}
+                      </span>
+                    </div>
+
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => onDeleteClick(t)}
+                      className="text-error opacity-70 group-hover:opacity-100 transition-all p-2 rounded-xl hover:bg-rose-100/80 text-rose-600 active:scale-95"
+                      title="Hapus Transaksi"
+                    >
+                      <span className="material-symbols-outlined text-xl">delete</span>
+                    </motion.button>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </AnimatePresence>
+        </motion.div>
       )}
     </div>
   )

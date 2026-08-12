@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 
 const EXPENSE_CATEGORIES = [
   { id: 'makan', name: 'Makan', icon: 'restaurant' },
@@ -41,183 +42,250 @@ function TransactionForm({ onSubmit, inline, onClose }) {
     if (!inline) {
       setAmount('')
       setCategory('')
+    } else {
+      setAmount('')
+      setCategory('')
     }
   }
 
   if (inline) {
     return (
-      <form onSubmit={handleSubmit} className="flex flex-col gap-stack-sm">
-        <h3 className="font-headline-md text-headline-md text-on-surface dark:text-on-background mb-stack-sm">Tambah Cepat</h3>
+      <motion.form 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        onSubmit={handleSubmit} 
+        className="flex flex-col gap-4"
+      >
+        <h3 className="font-headline-md text-headline-md text-on-surface font-bold mb-2">Tambah Cepat</h3>
         
-        <div className="flex rounded-lg bg-surface-container dark:bg-surface-container-high p-1">
+        {/* Segmented Control */}
+        <div className="flex rounded-xl bg-surface-container p-1">
           <button 
             type="button"
-            onClick={() => setType('expense')}
-            className={`flex-1 py-2 text-center rounded-md ${type === 'expense' ? 'bg-surface-container-lowest dark:bg-surface text-on-surface dark:text-on-surface' : 'text-on-surface-variant dark:text-outline'} font-label-caps text-label-caps transition-all`}
+            onClick={() => {
+              setType('expense')
+              setCategory('')
+            }}
+            className={`flex-1 py-2 text-center rounded-lg font-body-sm text-body-sm transition-all font-semibold ${
+              type === 'expense'
+                ? 'bg-expense-red text-white shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
           >
             Pengeluaran
           </button>
           <button 
             type="button"
-            onClick={() => setType('income')}
-            className={`flex-1 py-2 text-center rounded-md ${type === 'income' ? 'bg-surface-container-lowest dark:bg-surface text-on-surface dark:text-on-surface' : 'text-on-surface-variant dark:text-outline'} font-label-caps text-label-caps transition-all`}
+            onClick={() => {
+              setType('income')
+              setCategory('')
+            }}
+            className={`flex-1 py-2 text-center rounded-lg font-body-sm text-body-sm transition-all font-semibold ${
+              type === 'income'
+                ? 'bg-income-green text-white shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
           >
             Pemasukan
           </button>
         </div>
 
+        {/* Nominal */}
         <div>
-          <label className="block font-body-sm text-body-sm text-on-surface-variant dark:text-outline mb-1">Nominal</label>
+          <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase mb-1">
+            Nominal (IDR)
+          </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-body-lg text-on-surface-variant dark:text-outline">Rp</span>
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-headline-md text-headline-md text-on-surface-variant font-bold">
+              Rp
+            </span>
             <input 
-              className="w-full pl-10 pr-4 py-3 rounded-lg border border-border-subtle dark:border-outline-variant bg-surface-bright dark:bg-surface-container text-on-surface dark:text-on-background font-body-lg focus:ring-2 focus:ring-primary dark:focus:ring-primary-fixed-dim focus:border-primary dark:focus:border-primary-fixed-dim transition-all"
-              placeholder="0"
               type="number"
-              min="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+              placeholder="0"
               required
+              min="1"
+              className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-border-subtle bg-surface-bright text-on-surface font-headline-md text-headline-md font-bold focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all"
             />
           </div>
         </div>
 
+        {/* Kategori Select */}
         <div>
-          <label className="block font-body-sm text-body-sm text-on-surface-variant dark:text-outline mb-1">Kategori</label>
-          <select 
-            className="w-full px-4 py-3 rounded-lg border border-border-subtle dark:border-outline-variant bg-surface-bright dark:bg-surface-container text-on-surface dark:text-on-background font-body-lg focus:ring-2 focus:ring-primary dark:focus:ring-primary-fixed-dim focus:border-primary dark:focus:border-primary-fixed-dim transition-all appearance-none"
+          <label className="block font-label-caps text-label-caps text-on-surface-variant uppercase mb-1">
+            Kategori
+          </label>
+          <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            required
+            className="w-full px-4 py-2.5 rounded-xl border border-border-subtle bg-surface-bright text-on-surface font-body-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all cursor-pointer"
           >
             <option value="">Pilih Kategori</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>{cat.name}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
             ))}
           </select>
         </div>
 
-        <button 
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
           type="submit"
-          className="mt-stack-sm w-full bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container font-headline-md text-body-lg py-3 rounded-lg hover:bg-primary/90 dark:hover:bg-primary-fixed-dim transition-colors flex items-center justify-center gap-2"
+          className="mt-2 w-full bg-primary text-on-primary font-body-lg text-body-lg font-bold py-3 rounded-xl hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-2 active:scale-95"
         >
-          <span className="material-symbols-outlined">add</span> Simpan Transaksi
-        </button>
-      </form>
+          <span className="material-symbols-outlined">add_circle</span>
+          Simpan Transaksi
+        </motion.button>
+      </motion.form>
     )
   }
 
   return (
-    <div className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl p-stack-md shadow-sm">
-      <div className="md:hidden flex justify-between items-center mb-stack-md border-b border-border-subtle dark:border-outline-variant pb-stack-sm">
-        <button onClick={onClose} className="text-primary active:opacity-80 transition-opacity">
-          <span className="material-symbols-outlined text-[24px]">arrow_back</span>
-        </button>
-        <h1 className="font-headline-md text-headline-md text-primary dark:text-primary-fixed-dim">Tambah Transaksi</h1>
-        <div className="w-6"></div>
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+      className="bg-white border border-border-subtle rounded-2xl p-6 shadow-lg"
+    >
+      {/* Mobile Header */}
+      <div className="md:hidden flex justify-between items-center mb-6 border-b border-border-subtle pb-4">
+        <motion.button 
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={onClose} 
+          className="text-primary p-2 rounded-full hover:bg-surface-container-low transition-colors active:opacity-80 flex items-center justify-center"
+        >
+          <span className="material-symbols-outlined text-2xl">arrow_back</span>
+        </motion.button>
+        <h1 className="font-headline-md text-headline-md text-primary font-bold">Tambah Transaksi</h1>
+        <div className="w-8"></div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-gutter">
-        <div className="flex bg-surface-container-highest dark:bg-surface-container-high rounded-lg p-1 relative">
-          <input 
-            checked={type === 'expense'} 
-            onChange={() => { setType('expense'); setCategory('') }}
-            className="peer/expense hidden" 
-            id="type-expense" 
-            name="transaction_type" 
-            type="radio" 
-            value="expense"
-          />
-          <label 
-            className="flex-1 text-center py-2 px-4 rounded-md font-body-lg text-body-lg cursor-pointer transition-colors peer-checked/expense:bg-surface-container-lowest dark:peer-checked/expense:bg-surface peer-checked/expense:text-expense-red peer-checked/expense:shadow-sm peer-checked/expense:font-semibold text-on-surface-variant dark:text-outline" 
-            htmlFor="type-expense"
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        
+        {/* Segmented Type Toggle */}
+        <div className="flex bg-surface-container rounded-xl p-1 relative">
+          <button
+            type="button"
+            onClick={() => {
+              setType('expense')
+              setCategory('')
+            }}
+            className={`flex-1 py-2.5 px-4 rounded-lg font-body-lg text-body-lg font-semibold transition-all ${
+              type === 'expense'
+                ? 'bg-expense-red text-white shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
           >
             Pengeluaran
-          </label>
-          
-          <input 
-            checked={type === 'income'} 
-            onChange={() => { setType('income'); setCategory('') }}
-            className="peer/income hidden" 
-            id="type-income" 
-            name="transaction_type" 
-            type="radio" 
-            value="income"
-          />
-          <label 
-            className="flex-1 text-center py-2 px-4 rounded-md font-body-lg text-body-lg cursor-pointer transition-colors peer-checked/income:bg-surface-container-lowest dark:peer-checked/income:bg-surface peer-checked/income:text-income-green peer-checked/income:shadow-sm peer-checked/income:font-semibold text-on-surface-variant dark:text-outline" 
-            htmlFor="type-income"
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setType('income')
+              setCategory('')
+            }}
+            className={`flex-1 py-2.5 px-4 rounded-lg font-body-lg text-body-lg font-semibold transition-all ${
+              type === 'income'
+                ? 'bg-income-green text-white shadow-sm'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
           >
             Pemasukan
-          </label>
+          </button>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label className="font-label-caps text-label-caps text-on-surface-variant dark:text-outline uppercase" htmlFor="amount">Jumlah (IDR)</label>
+        {/* Amount Input */}
+        <div className="flex flex-col gap-1.5">
+          <label className="font-label-caps text-label-caps text-on-surface-variant uppercase font-semibold">
+            Jumlah (IDR)
+          </label>
           <div className="relative flex items-center">
-            <span className="absolute left-4 font-headline-md text-headline-md text-on-surface-variant dark:text-outline">Rp</span>
-            <input 
-              className="w-full h-14 pl-12 pr-4 rounded-lg border border-border-subtle dark:border-outline-variant bg-surface-container-lowest dark:bg-surface-dim focus:border-primary-container dark:focus:border-primary-fixed-dim focus:ring-1 focus:ring-primary-container dark:focus:ring-primary-fixed-dim font-display-balance text-display-balance text-on-surface dark:text-on-background outline-none transition-all placeholder:text-outline-variant dark:placeholder:text-outline" 
-              id="amount" 
-              name="amount" 
-              placeholder="0" 
-              required 
-              type="number" 
-              min="0"
+            <span className="absolute left-4 font-headline-md text-headline-md text-on-surface-variant font-bold">
+              Rp
+            </span>
+            <input
+              type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+              placeholder="0"
+              required
+              min="1"
+              className="w-full h-14 pl-12 pr-4 rounded-xl border border-border-subtle bg-surface-bright focus:border-primary focus:ring-2 focus:ring-primary/20 font-display-balance text-display-balance text-on-surface outline-none transition-all placeholder:text-outline-variant font-bold"
             />
           </div>
         </div>
 
+        {/* Category Grid */}
         <div className="flex flex-col gap-2">
-          <label className="font-label-caps text-label-caps text-on-surface-variant dark:text-outline uppercase">Kategori</label>
-          <div className="grid grid-cols-3 md:grid-cols-4 gap-stack-sm">
-            {categories.map((cat) => (
-              <label key={cat.id} className="cursor-pointer">
-                <input 
-                  checked={category === cat.id}
-                  onChange={() => setCategory(cat.id)}
-                  className="peer hidden" 
-                  name="category" 
-                  type="radio" 
-                  value={cat.id}
-                />
-                <div className="flex flex-col items-center justify-center p-3 rounded-lg border border-border-subtle dark:border-outline-variant bg-surface-container-lowest dark:bg-surface-dim peer-checked:border-primary-container dark:peer-checked:border-primary-fixed-dim peer-checked:bg-surface-container-low dark:peer-checked:bg-surface-container-high peer-checked:text-primary dark:peer-checked:text-primary-fixed-dim transition-all gap-1 h-20">
-                  <span className="material-symbols-outlined text-[24px]">{cat.icon}</span>
-                  <span className="font-body-sm text-body-sm text-center">{cat.name}</span>
-                </div>
-              </label>
-            ))}
+          <label className="font-label-caps text-label-caps text-on-surface-variant uppercase font-semibold">
+            Kategori
+          </label>
+          <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
+            {categories.map((cat) => {
+              const isSelected = category === cat.id
+              return (
+                <motion.button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategory(cat.id)}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all gap-1 h-20 ${
+                    isSelected
+                      ? 'border-primary bg-primary-container/10 text-primary font-bold shadow-sm'
+                      : 'border-border-subtle bg-white text-on-surface-variant hover:bg-surface-container-low'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-2xl">
+                    {cat.icon}
+                  </span>
+                  <span className="font-body-sm text-body-sm text-center line-clamp-1">
+                    {cat.name.split(' ')[0]}
+                  </span>
+                </motion.button>
+              )
+            })}
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label className="font-label-caps text-label-caps text-on-surface-variant dark:text-outline uppercase" htmlFor="date">Tanggal</label>
+        {/* Date Input */}
+        <div className="flex flex-col gap-1.5">
+          <label className="font-label-caps text-label-caps text-on-surface-variant uppercase font-semibold">
+            Tanggal
+          </label>
           <div className="relative flex items-center">
-            <span className="absolute left-4 material-symbols-outlined text-on-surface-variant dark:text-outline">calendar_today</span>
-            <input 
-              className="w-full h-12 pl-12 pr-4 rounded-lg border border-border-subtle dark:border-outline-variant bg-surface-container-lowest dark:bg-surface-dim focus:border-primary-container dark:focus:border-primary-fixed-dim focus:ring-1 focus:ring-primary-container dark:focus:ring-primary-fixed-dim font-body-lg text-body-lg text-on-surface dark:text-on-background outline-none transition-all" 
-              id="date" 
-              name="date" 
+            <span className="absolute left-4 material-symbols-outlined text-on-surface-variant">
+              calendar_today
+            </span>
+            <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
+              className="w-full h-12 pl-12 pr-4 rounded-xl border border-border-subtle bg-surface-bright font-body-lg text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer"
             />
           </div>
         </div>
 
-        <div className="mt-stack-sm">
-          <button 
-            type="submit" 
-            className="w-full h-14 bg-primary-container dark:bg-primary-fixed-dim text-on-primary dark:text-on-primary-fixed font-headline-md text-headline-md rounded-xl shadow-sm hover:bg-primary dark:hover:bg-primary-container transition-colors active:scale-[0.98] flex items-center justify-center gap-2"
+        {/* Submit Button */}
+        <div className="mt-2">
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            type="submit"
+            className="w-full h-14 bg-primary text-on-primary font-headline-md text-headline-md font-bold rounded-xl shadow-md hover:bg-primary-container transition-all active:scale-[0.98] flex items-center justify-center gap-2"
           >
-            <span className="material-symbols-outlined">check_circle</span>
+            <span className="material-symbols-outlined text-2xl">check_circle</span>
             Simpan Transaksi
-          </button>
+          </motion.button>
         </div>
+
       </form>
-    </div>
+    </motion.div>
   )
 }
 

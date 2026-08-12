@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { Doughnut } from 'react-chartjs-2'
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
 
@@ -34,7 +35,7 @@ function Analytics({ transactions, selectedMonth, onMonthChange, summary }) {
       currency: 'IDR',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
-    }).format(amount)
+    }).format(amount).replace('Rp', 'Rp ')
   }
 
   const formatMonthYear = (date) => {
@@ -93,67 +94,113 @@ function Analytics({ transactions, selectedMonth, onMonthChange, summary }) {
   const totalExpense = sortedCategories.reduce((sum, [, amount]) => sum + amount, 0)
 
   return (
-    <div className="w-full flex flex-col gap-stack-md">
-      <section className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl p-stack-md flex flex-col gap-stack-sm">
-        <div className="flex justify-between items-center mb-2">
-          <button 
+    <div className="w-full flex flex-col gap-5">
+      {/* Month Selector & Totals */}
+      <motion.section 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="bg-white border border-border-subtle rounded-2xl p-5 flex flex-col gap-4 shadow-sm"
+      >
+        <div className="flex justify-between items-center pb-2 border-b border-border-subtle">
+          <motion.button 
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
             onClick={() => changeMonth(-1)}
-            className="p-1 rounded-lg hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors"
+            className="p-1.5 rounded-lg hover:bg-surface-container transition-colors"
           >
-            <span className="material-symbols-outlined text-outline dark:text-outline-variant">chevron_left</span>
-          </button>
-          <h2 className="font-headline-md text-headline-md text-on-surface dark:text-on-background font-bold">{formatMonthYear(selectedMonth)}</h2>
-          <button 
+            <span className="material-symbols-outlined text-outline">chevron_left</span>
+          </motion.button>
+          <h2 className="font-headline-md text-headline-md text-on-surface font-bold">
+            {formatMonthYear(selectedMonth)}
+          </h2>
+          <motion.button 
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
             onClick={() => changeMonth(1)}
-            className="p-1 rounded-lg hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors"
+            className="p-1.5 rounded-lg hover:bg-surface-container transition-colors"
           >
-            <span className="material-symbols-outlined text-outline dark:text-outline-variant">chevron_right</span>
-          </button>
+            <span className="material-symbols-outlined text-outline">chevron_right</span>
+          </motion.button>
         </div>
-        <div className="flex justify-between items-end">
+
+        <div className="flex justify-between items-end pt-1">
           <div>
-            <p className="font-body-sm text-body-sm text-outline dark:text-outline-variant mb-1">Total Pengeluaran</p>
-            <p className="font-headline-lg-mobile text-headline-lg-mobile text-expense-red md:font-headline-lg md:text-headline-lg font-bold">{formatCurrency(summary.expense)}</p>
+            <p className="font-body-sm text-body-sm text-outline mb-1 font-medium">
+              Total Pengeluaran
+            </p>
+            <p className="font-headline-lg-mobile text-headline-lg-mobile text-expense-red font-bold">
+              {formatCurrency(summary.expense)}
+            </p>
           </div>
           <div className="text-right">
-            <p className="font-body-sm text-body-sm text-outline dark:text-outline-variant mb-1">Pemasukan</p>
-            <p className="font-body-lg text-body-lg text-income-green font-semibold">{formatCurrency(summary.income)}</p>
+            <p className="font-body-sm text-body-sm text-outline mb-1 font-medium">
+              Pemasukan
+            </p>
+            <p className="font-body-lg text-body-lg text-income-green font-bold">
+              {formatCurrency(summary.income)}
+            </p>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {expenseTransactions.length > 0 && sortedCategories.length > 0 && (
-        <section className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl p-stack-md flex flex-col items-center justify-center gap-stack-md">
-          <h3 className="font-headline-md text-headline-md self-start w-full border-b border-border-subtle dark:border-outline-variant pb-2 mb-2 text-on-surface dark:text-on-background">Visualisasi</h3>
-          
+        <motion.section 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="bg-white border border-border-subtle rounded-2xl p-5 flex flex-col items-center justify-center gap-5 shadow-sm"
+        >
+          <h3 className="font-headline-md text-headline-md self-start w-full border-b border-border-subtle pb-3 font-bold text-on-surface">
+            Visualisasi
+          </h3>
+
           <div className="w-48 h-48 relative">
             <Doughnut data={chartData} options={chartOptions} />
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="font-body-sm text-body-sm text-outline dark:text-outline-variant">Total</span>
-              <span className="font-body-lg text-body-lg text-on-surface dark:text-on-background font-bold">
+            <motion.div 
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
+            >
+              <span className="font-body-sm text-body-sm text-outline font-medium">
+                Total
+              </span>
+              <span className="font-body-lg text-body-lg text-on-surface font-bold">
                 {formatCurrency(totalExpense)}
               </span>
-            </div>
+            </motion.div>
           </div>
 
-          <div className="w-full flex flex-col gap-2 mt-2">
-            {sortedCategories.map(([cat, amount]) => {
+          {/* Breakdown List */}
+          <div className="w-full flex flex-col gap-2.5 mt-2">
+            {sortedCategories.map(([cat, amount], index) => {
               const percentage = ((amount / totalExpense) * 100).toFixed(1)
               return (
-                <div key={cat} className="flex justify-between items-center font-body-sm text-body-sm">
-                  <div className="flex items-center gap-2">
-                    <span 
-                      className="w-3 h-3 rounded-full" 
+                <motion.div
+                  key={cat}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  className="flex justify-between items-center font-body-sm text-body-sm hover:bg-surface-container-low p-1.5 rounded-lg transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="w-3 h-3 rounded-full shrink-0"
                       style={{ backgroundColor: CATEGORY_COLORS[cat] || '#6B7280' }}
                     ></span>
-                    <span className="text-on-surface dark:text-on-background">{CATEGORY_NAMES[cat] || cat} ({percentage}%)</span>
+                    <span className="text-on-surface font-medium truncate max-w-[160px]">
+                      {CATEGORY_NAMES[cat] || cat} ({percentage}%)
+                    </span>
                   </div>
-                  <span className="text-on-surface-variant dark:text-outline">{formatCurrency(amount)}</span>
-                </div>
+                  <span className="text-on-surface-variant font-bold">
+                    {formatCurrency(amount)}
+                  </span>
+                </motion.div>
               )
             })}
           </div>
-        </section>
+        </motion.section>
       )}
     </div>
   )

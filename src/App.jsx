@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import Dashboard from './components/Dashboard'
 import TransactionForm from './components/TransactionForm'
 import TransactionHistory from './components/TransactionHistory'
@@ -81,149 +82,244 @@ function App() {
     return { income, expense }
   }
 
+  const pageVariants = {
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -20 }
+  }
+
   return (
-    <div className={`bg-surface-bg dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface min-h-screen font-body-lg ${darkMode ? 'dark' : ''}`}>
+    <div className={`bg-surface-bg text-on-surface min-h-screen font-body-lg ${darkMode ? 'dark' : ''}`}>
       <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
       <div className="md:ml-64 min-h-screen">
-        {activeTab === 'beranda' && (
-          <>
-            <Dashboard
-              balance={calculateBalance()}
-              summary={calculateSummary()}
-              onAddClick={() => setActiveTab('transaksi')}
-            />
-            <main className="px-container-margin pb-24 md:pb-8">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter mt-gutter max-w-5xl mx-auto">
+        <AnimatePresence mode="wait">
+          {activeTab === 'beranda' && (
+            <motion.div
+              key="beranda"
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={pageVariants}
+              transition={{ duration: 0.3 }}
+            >
+              <Dashboard
+                balance={calculateBalance()}
+                summary={calculateSummary()}
+                onAddClick={() => setActiveTab('transaksi')}
+              />
+              <main className="px-container-margin pb-24 md:pb-8">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-6 max-w-5xl mx-auto">
+                  <div className="md:col-span-8">
+                    <TransactionHistory
+                      transactions={getFilteredTransactions()}
+                      onDeleteClick={handleDeleteClick}
+                    />
+                  </div>
+                  <div className="hidden lg:flex md:col-span-4">
+                    <div className="bg-white border border-border-subtle rounded-2xl p-6 sticky top-24 w-full shadow-sm">
+                      <TransactionForm
+                        onSubmit={addTransaction}
+                        inline={true}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </main>
+            </motion.div>
+          )}
+
+          {activeTab === 'analitik' && (
+            <motion.main
+              key="analitik"
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={pageVariants}
+              transition={{ duration: 0.3 }}
+              className="px-container-margin pb-24 md:pb-8 pt-4 md:pt-8"
+            >
+              <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div className="md:col-span-4">
+                  <Analytics
+                    transactions={getFilteredTransactions()}
+                    selectedMonth={selectedMonth}
+                    onMonthChange={setSelectedMonth}
+                    summary={calculateSummary()}
+                  />
+                </div>
                 <div className="md:col-span-8">
                   <TransactionHistory
                     transactions={getFilteredTransactions()}
                     onDeleteClick={handleDeleteClick}
                   />
                 </div>
-                <div className="hidden lg:flex md:col-span-4">
-                  <div className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl p-stack-md sticky top-24 w-full">
-                    <TransactionForm
-                      onSubmit={addTransaction}
-                      inline={true}
-                    />
-                  </div>
-                </div>
               </div>
-            </main>
-          </>
-        )}
+            </motion.main>
+          )}
 
-        {activeTab === 'analitik' && (
-          <main className="px-container-margin pb-24 md:pb-8 pt-stack-md">
-            <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-gutter">
-              <div className="md:col-span-4">
-                <Analytics
-                  transactions={getFilteredTransactions()}
-                  selectedMonth={selectedMonth}
-                  onMonthChange={setSelectedMonth}
-                  summary={calculateSummary()}
+          {activeTab === 'transaksi' && (
+            <motion.main
+              key="transaksi"
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={pageVariants}
+              transition={{ duration: 0.3 }}
+              className="px-container-margin pb-24 md:pb-8 pt-4 md:pt-8"
+            >
+              <div className="max-w-2xl mx-auto">
+                <div className="hidden md:block mb-6">
+                  <h2 className="font-headline-lg text-headline-lg text-on-surface mb-2">Catat Transaksi Baru</h2>
+                  <p className="text-on-surface-variant font-body-lg text-body-lg">Masukkan detail transaksi Anda di bawah ini.</p>
+                </div>
+                <TransactionForm
+                  onSubmit={addTransaction}
+                  inline={false}
+                  onClose={() => setActiveTab('beranda')}
                 />
               </div>
-              <div className="md:col-span-8">
-                <TransactionHistory
-                  transactions={getFilteredTransactions()}
-                  onDeleteClick={handleDeleteClick}
-                />
-              </div>
-            </div>
-          </main>
-        )}
+            </motion.main>
+          )}
 
-        {activeTab === 'transaksi' && (
-          <main className="px-container-margin pb-24 md:pb-8 pt-stack-md">
-            <div className="max-w-2xl mx-auto">
-              <div className="hidden md:block mb-gutter">
-                <h2 className="font-headline-lg text-headline-lg text-on-surface dark:text-on-background mb-stack-sm">Catat Transaksi Baru</h2>
-                <p className="text-on-surface-variant dark:text-outline font-body-lg text-body-lg">Masukkan detail transaksi Anda di bawah ini.</p>
-              </div>
-              <TransactionForm
-                onSubmit={addTransaction}
-                inline={false}
-                onClose={() => setActiveTab('beranda')}
-              />
-            </div>
-          </main>
-        )}
-
-        {activeTab === 'profil' && (
-          <main className="px-container-margin pb-24 md:pb-8 pt-stack-md">
-            <div className="max-w-4xl mx-auto flex flex-col gap-stack-lg">
-              <section className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl p-stack-md flex items-center gap-stack-md">
-                <div className="w-16 h-16 rounded-full bg-primary-container dark:bg-primary-fixed-dim flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-on-primary dark:text-on-primary-fixed text-3xl">person</span>
-                </div>
-                <div className="flex flex-col">
-                  <h1 className="font-headline-md text-headline-md text-on-background dark:text-on-background">Pengguna FinTrack</h1>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant dark:text-outline">Pengguna lokal</p>
-                </div>
-              </section>
-
-              <section className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl flex flex-col overflow-hidden">
-                <h2 className="font-label-caps text-label-caps text-outline dark:text-outline-variant px-stack-md pt-stack-md pb-2 uppercase tracking-wider">Preferensi</h2>
-                <div className="flex items-center justify-between p-stack-md border-border-subtle dark:border-outline-variant hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors">
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-outline dark:text-outline-variant">dark_mode</span>
-                    <span className="font-body-lg text-body-lg text-on-background dark:text-on-background">Mode Gelap</span>
+          {activeTab === 'profil' && (
+            <motion.main
+              key="profil"
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={pageVariants}
+              transition={{ duration: 0.3 }}
+              className="px-container-margin pb-24 md:pb-8 pt-4 md:pt-8"
+            >
+              <div className="max-w-4xl mx-auto flex flex-col gap-6">
+                <section className="bg-white border border-border-subtle rounded-2xl p-5 flex items-center gap-4 shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-primary-container flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-on-primary text-3xl">person</span>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="sr-only peer"
-                      checked={darkMode}
-                      onChange={() => setDarkMode(!darkMode)}
-                    />
-                    <div className="w-11 h-6 bg-surface-variant dark:bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container dark:peer-checked:bg-primary-fixed-dim"></div>
-                  </label>
-                </div>
-              </section>
-            </div>
-          </main>
-        )}
+                  <div className="flex flex-col">
+                    <h1 className="font-headline-md text-headline-md text-on-surface">Pengguna FinTrack</h1>
+                    <p className="font-body-sm text-body-sm text-on-surface-variant">Pengguna lokal</p>
+                  </div>
+                </section>
+
+                <section className="bg-white border border-border-subtle rounded-2xl flex flex-col overflow-hidden shadow-sm">
+                  <h2 className="font-label-caps text-label-caps text-outline px-5 pt-4 pb-2 uppercase tracking-wider font-semibold">Preferensi</h2>
+                  <div className="flex items-center justify-between p-5 border-t border-border-subtle hover:bg-surface-container-low transition-colors">
+                    <div className="flex items-center gap-3">
+                      <span className="material-symbols-outlined text-outline text-2xl">dark_mode</span>
+                      <span className="font-body-lg text-body-lg text-on-surface font-semibold">Mode Gelap</span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="sr-only peer"
+                        checked={darkMode}
+                        onChange={() => setDarkMode(!darkMode)}
+                      />
+                      <div className="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+                    </label>
+                  </div>
+                </section>
+              </div>
+            </motion.main>
+          )}
+        </AnimatePresence>
       </div>
 
-      <button
+      {/* Floating Action Button for Mobile */}
+      <motion.button
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 0.3, delay: 0.5 }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
         onClick={() => setActiveTab('transaksi')}
-        className="md:hidden fixed bottom-20 right-5 w-14 h-14 bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container rounded-full shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-40"
+        className="lg:hidden fixed bottom-20 right-5 w-14 h-14 bg-primary text-on-primary rounded-full shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-40"
+        aria-label="Tambah Transaksi"
       >
-        <span className="material-symbols-outlined" style={{ fontSize: '28px' }}>add</span>
-      </button>
+        <span className="material-symbols-outlined text-3xl">add</span>
+      </motion.button>
 
-      <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
-        <button
+      {/* Mobile Bottom Navigation Bar */}
+      <motion.nav 
+        initial={{ y: 100 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+        className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-white/95 backdrop-blur-md border-t border-outline-variant shadow-lg"
+      >
+        <motion.button
+          whileTap={{ scale: 0.9 }}
           onClick={() => setActiveTab('beranda')}
-          className={`flex flex-col items-center justify-center rounded-xl px-3 py-1 transition-all ${activeTab === 'beranda' ? 'bg-primary-container dark:bg-primary-fixed-dim text-on-primary-container dark:text-on-primary-fixed' : 'text-on-surface-variant dark:text-outline'}`}
+          className={`flex flex-col items-center justify-center transition-all group ${
+            activeTab === 'beranda'
+              ? 'bg-primary-container text-on-primary-container rounded-xl px-3 py-1 shadow-sm'
+              : 'text-on-surface-variant p-2 hover:bg-surface-container-highest'
+          }`}
         >
-          <span className="material-symbols-outlined" data-weight={activeTab === 'beranda' ? 'fill' : undefined}>home</span>
-          <span className="font-label-caps text-label-caps mt-1">Beranda</span>
-        </button>
-        <button
+          <span
+            className="material-symbols-outlined text-2xl"
+            data-weight={activeTab === 'beranda' ? 'fill' : 'none'}
+          >
+            home
+          </span>
+          <span className="font-label-caps text-label-caps mt-0.5">Beranda</span>
+        </motion.button>
+
+        <motion.button
+          whileTap={{ scale: 0.9 }}
           onClick={() => setActiveTab('analitik')}
-          className={`flex flex-col items-center justify-center rounded-xl px-3 py-1 transition-all ${activeTab === 'analitik' ? 'bg-primary-container dark:bg-primary-fixed-dim text-on-primary-container dark:text-on-primary-fixed' : 'text-on-surface-variant dark:text-outline'}`}
+          className={`flex flex-col items-center justify-center transition-all group ${
+            activeTab === 'analitik'
+              ? 'bg-primary-container text-on-primary-container rounded-xl px-3 py-1 shadow-sm'
+              : 'text-on-surface-variant p-2 hover:bg-surface-container-highest'
+          }`}
         >
-          <span className="material-symbols-outlined" data-weight={activeTab === 'analitik' ? 'fill' : undefined}>insights</span>
-          <span className="font-label-caps text-label-caps mt-1">Analitik</span>
-        </button>
-        <button
+          <span
+            className="material-symbols-outlined text-2xl"
+            data-weight={activeTab === 'analitik' ? 'fill' : 'none'}
+          >
+            insights
+          </span>
+          <span className="font-label-caps text-label-caps mt-0.5">Analitik</span>
+        </motion.button>
+
+        <motion.button
+          whileTap={{ scale: 0.9 }}
           onClick={() => setActiveTab('transaksi')}
-          className={`flex flex-col items-center justify-center rounded-xl px-3 py-1 transition-all ${activeTab === 'transaksi' ? 'bg-primary-container dark:bg-primary-fixed-dim text-on-primary-container dark:text-on-primary-fixed' : 'text-on-surface-variant dark:text-outline'}`}
+          className={`flex flex-col items-center justify-center transition-all group ${
+            activeTab === 'transaksi'
+              ? 'bg-primary-container text-on-primary-container rounded-xl px-3 py-1 shadow-sm'
+              : 'text-on-surface-variant p-2 hover:bg-surface-container-highest'
+          }`}
         >
-          <span className="material-symbols-outlined" data-weight={activeTab === 'transaksi' ? 'fill' : undefined}>receipt_long</span>
-          <span className="font-label-caps text-label-caps mt-1">Transaksi</span>
-        </button>
-        <button
+          <span
+            className="material-symbols-outlined text-2xl"
+            data-weight={activeTab === 'transaksi' ? 'fill' : 'none'}
+          >
+            receipt_long
+          </span>
+          <span className="font-label-caps text-label-caps mt-0.5">Transaksi</span>
+        </motion.button>
+
+        <motion.button
+          whileTap={{ scale: 0.9 }}
           onClick={() => setActiveTab('profil')}
-          className={`flex flex-col items-center justify-center rounded-xl px-3 py-1 transition-all ${activeTab === 'profil' ? 'bg-primary-container dark:bg-primary-fixed-dim text-on-primary-container dark:text-on-primary-fixed' : 'text-on-surface-variant dark:text-outline'}`}
+          className={`flex flex-col items-center justify-center transition-all group ${
+            activeTab === 'profil'
+              ? 'bg-primary-container text-on-primary-container rounded-xl px-3 py-1 shadow-sm'
+              : 'text-on-surface-variant p-2 hover:bg-surface-container-highest'
+          }`}
         >
-          <span className="material-symbols-outlined" data-weight={activeTab === 'profil' ? 'fill' : undefined}>person</span>
-          <span className="font-label-caps text-label-caps mt-1">Profil</span>
-        </button>
-      </nav>
+          <span
+            className="material-symbols-outlined text-2xl"
+            data-weight={activeTab === 'profil' ? 'fill' : 'none'}
+          >
+            person
+          </span>
+          <span className="font-label-caps text-label-caps mt-0.5">Profil</span>
+        </motion.button>
+      </motion.nav>
 
       {showDeleteModal && (
         <DeleteModal

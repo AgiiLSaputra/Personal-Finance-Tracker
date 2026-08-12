@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion'
+
 function Dashboard({ balance, summary }) {
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('id-ID', {
@@ -5,39 +7,84 @@ function Dashboard({ balance, summary }) {
       currency: 'IDR',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
-    }).format(amount)
+    }).format(amount).replace('Rp', 'Rp ')
   }
 
   return (
-    <div className="pt-stack-md md:pt-stack-lg px-container-margin max-w-5xl mx-auto">
-      <div className="bg-primary dark:bg-primary-fixed-dim rounded-xl p-stack-md md:p-gutter text-on-primary dark:text-on-primary-fixed flex flex-col gap-stack-sm relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-on-primary dark:bg-surface opacity-10 rounded-full blur-2xl"></div>
-        <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-secondary dark:bg-secondary-fixed opacity-20 rounded-full blur-xl"></div>
-        <h2 className="font-body-lg text-body-lg text-on-primary/80 dark:text-on-primary-fixed/80 z-10">Total Saldo</h2>
-        <div className="font-display-balance text-display-balance z-10">{formatCurrency(balance)}</div>
-        <p className="font-body-sm text-body-sm text-on-primary/70 dark:text-on-primary-fixed/70 z-10">Diperbarui saat ini</p>
-      </div>
+    <div className="pt-4 md:pt-8 px-container-margin max-w-5xl mx-auto">
+      {/* Total Balance Card with Animation */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="bg-primary rounded-2xl p-6 text-on-primary flex flex-col gap-2 relative overflow-hidden shadow-md"
+      >
+        {/* Decorative Background Circles */}
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white opacity-10 rounded-full blur-2xl pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 bg-secondary-container opacity-20 rounded-full blur-xl pointer-events-none"></div>
 
-      <div className="grid grid-cols-2 gap-gutter mt-gutter">
-        <div className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl p-stack-md flex flex-col gap-stack-sm hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors">
-          <div className="flex items-center gap-stack-sm">
-            <div className="w-8 h-8 rounded-full bg-income-green/10 dark:bg-income-green/20 flex items-center justify-center text-income-green">
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>arrow_downward</span>
-            </div>
-            <span className="font-body-sm text-body-sm text-on-surface-variant dark:text-outline">Pemasukan</span>
-          </div>
-          <div className="font-headline-md text-headline-md text-on-surface dark:text-on-surface">{formatCurrency(summary.income)}</div>
-        </div>
+        <h2 className="font-body-lg text-body-lg text-white/80 z-10 font-medium">
+          Total Saldo
+        </h2>
+        <motion.div 
+          initial={{ scale: 0.9 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="font-display-balance text-display-balance z-10 text-white tracking-tight"
+        >
+          {formatCurrency(balance)}
+        </motion.div>
+        <p className="font-body-sm text-body-sm text-white/70 mt-1 z-10 flex items-center gap-1">
+          <span className="material-symbols-outlined text-sm">schedule</span>
+          Diperbarui baru saja
+        </p>
+      </motion.div>
 
-        <div className="bg-surface-container-lowest dark:bg-surface-container border border-border-subtle dark:border-outline-variant rounded-xl p-stack-md flex flex-col gap-stack-sm hover:bg-surface-container-low dark:hover:bg-surface-container-high transition-colors">
-          <div className="flex items-center gap-stack-sm">
-            <div className="w-8 h-8 rounded-full bg-expense-red/10 dark:bg-expense-red/20 flex items-center justify-center text-expense-red">
-              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>arrow_upward</span>
+      {/* Summary Cards Bento Grid */}
+      <div className="grid grid-cols-2 gap-4 mt-6">
+        {/* Pemasukan Card */}
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="bg-white border border-border-subtle rounded-xl p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-income-green/10 flex items-center justify-center text-income-green shrink-0">
+              <span className="material-symbols-outlined text-lg" data-weight="fill">
+                arrow_downward
+              </span>
             </div>
-            <span className="font-body-sm text-body-sm text-on-surface-variant dark:text-outline">Pengeluaran</span>
+            <span className="font-body-sm text-body-sm text-on-surface-variant font-medium">
+              Pemasukan
+            </span>
           </div>
-          <div className="font-headline-md text-headline-md text-on-surface dark:text-on-surface">{formatCurrency(summary.expense)}</div>
-        </div>
+          <div className="font-headline-md text-headline-md text-on-surface font-bold truncate">
+            {formatCurrency(summary.income)}
+          </div>
+        </motion.div>
+
+        {/* Pengeluaran Card */}
+        <motion.div 
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="bg-white border border-border-subtle rounded-xl p-5 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-expense-red/10 flex items-center justify-center text-expense-red shrink-0">
+              <span className="material-symbols-outlined text-lg" data-weight="fill">
+                arrow_upward
+              </span>
+            </div>
+            <span className="font-body-sm text-body-sm text-on-surface-variant font-medium">
+              Pengeluaran
+            </span>
+          </div>
+          <div className="font-headline-md text-headline-md text-on-surface font-bold truncate">
+            {formatCurrency(summary.expense)}
+          </div>
+        </motion.div>
       </div>
     </div>
   )
